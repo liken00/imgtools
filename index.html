@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片工具箱 - 免费在线图片处理</title>
+    <meta name="description" content="免费在线图片处理工具箱，支持图片压缩、格式转换、图片缩放、图片裁剪，无需上传，浏览器本地处理，保护隐私。">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .tool-card {
+            background: #16161d;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #2a2a3a;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .tool-card:hover {
+            border-color: #667eea;
+            transform: translateY(-4px);
+        }
+        .tool-card.active {
+            border-color: #667eea;
+            background: #1a1a28;
+        }
+        .tool-icon {
+            font-size: 3em;
+            margin-bottom: 16px;
+        }
+        .tool-card h3 {
+            font-size: 1.4em;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+        .tool-card p {
+            color: #888;
+            font-size: 0.95em;
+        }
+        .upload-area {
+            background: #16161d;
+            border: 2px dashed #2a2a3a;
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: #667eea;
+            background: #1a1a28;
+        }
+        .upload-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        .upload-text {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        .upload-hint {
+            color: #666;
+            font-size: 0.9em;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 8px;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-secondary {
+            background: #2a2a3a;
+        }
+        .btn-secondary:hover {
+            background: #3a3a4a;
+            box-shadow: none;
+        }
+        .preview-section {
+            background: #16161d;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            display: none;
+        }
+        .preview-section.show {
+            display: block;
+        }
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .preview-header h3 {
+            font-size: 1.2em;
+        }
+        .preview-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        @media (max-width: 768px) {
+            .preview-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        .preview-box {
+            background: #0a0a0f;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        .preview-box h4 {
+            color: #888;
+            margin-bottom: 12px;
+            font-size: 0.9em;
+        }
+        .preview-box img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+        }
+        .file-info {
+            margin-top: 12px;
+            padding: 12px;
+            background: #16161d;
+            border-radius: 8px;
+            font-size: 0.85em;
+            color: #888;
+        }
+        .controls {
+            background: #16161d;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 30px;
+            display: none;
+        }
+        .controls.show {
+            display: block;
+        }
+        .control-group {
+            margin-bottom: 24px;
+        }
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #aaa;
+            font-size: 0.95em;
+        }
+        .control-group input[type="range"] {
+            width: 100%;
+            margin-bottom: 8px;
+        }
+        .control-group select {
+            width: 100%;
+            padding: 12px;
+            background: #0a0a0f;
+            border: 1px solid #2a2a3a;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1em;
+        }
+        .range-value {
+            text-align: right;
+            color: #667eea;
+            font-size: 0.9em;
+        }
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        .success-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🖼️ 图片工具箱</h1>
+        <p>免费在线图片处理 · 浏览器本地处理 · 保护隐私</p>
+    </header>
+
+    <main class="container">
+        <div class="tools-grid">
+            <div class="tool-card active" data-tool="compress">
+                <div class="tool-icon">📦</div>
+                <h3>图片压缩</h3>
+                <p>减小图片文件大小，支持JPG/PNG/WebP</p>
+            </div>
+            <div class="tool-card" data-tool="convert">
+                <div class="tool-icon">🔄</div>
+                <h3>格式转换</h3>
+                <p>PNG/JPG/WebP 互转</p>
+            </div>
+            <div class="tool-card" data-tool="resize">
+                <div class="tool-icon">📐</div>
+                <h3>图片缩放</h3>
+                <p>调整图片尺寸大小</p>
+            </div>
+            <div class="tool-card" data-tool="crop">
+                <div class="tool-icon">✂️</div>
+                <h3>图片裁剪</h3>
+                <p>自由裁剪图片区域</p>
+            </div>
+        </div>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">点击或拖拽图片到这里</div>
+            <div class="upload-hint">支持 JPG, PNG, WebP 图片格式</div>
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
+        </div>
+
+        <div class="controls" id="controls">
+            <div class="control-group" id="qualityControl">
+                <label>压缩质量: <span class="range-value" id="qualityValue">80%</span></label>
+                <input type="range" id="quality" min="10" max="100" value="80">
+            </div>
+            <div class="control-group" id="formatControl" style="display:none;">
+                <label>输出格式</label>
+                <select id="outputFormat">
+                    <option value="image/jpeg">JPG</option>
+                    <option value="image/png">PNG</option>
+                    <option value="image/webp">WebP</option>
+                </select>
+            </div>
+            <div class="control-group" id="widthControl" style="display:none;">
+                <label>宽度 (px): <span class="range-value" id="widthValue">800</span></label>
+                <input type="range" id="width" min="100" max="4000" value="800">
+            </div>
+            <div class="control-group" id="heightControl" style="display:none;">
+                <label>高度 (px): <span class="range-value" id="heightValue">600</span></label>
+                <input type="range" id="height" min="100" max="4000" value="600">
+            </div>
+            <div class="control-group" id="scaleControl" style="display:none;">
+                <label>缩放比例: <span class="range-value" id="scaleValue">100%</span></label>
+                <input type="range" id="scale" min="10" max="200" value="100">
+            </div>
+            <div class="control-group" id="cropControl" style="display:none;">
+                <label>裁剪区域 (拖动选择)</label>
+                <div style="position:relative;display:inline-block;">
+                    <canvas id="cropCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions" id="actions" style="display:none;">
+            <button class="btn" id="processBtn">处理图片</button>
+            <button class="btn btn-secondary" id="resetBtn">重新选择</button>
+        </div>
+
+        <div class="preview-section" id="previewSection">
+            <div class="preview-header">
+                <h3>处理结果</h3>
+                <button class="btn" id="downloadBtn">下载图片</button>
+            </div>
+            <div class="preview-content">
+                <div class="preview-box">
+                    <h4>处理前</h4>
+                    <img id="beforeImg" alt="处理前">
+                    <div class="file-info" id="beforeInfo"></div>
+                </div>
+                <div class="preview-box">
+                    <h4>处理后</h4>
+                    <img id="afterImg" alt="处理后">
+                    <div class="file-info" id="afterInfo"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>图片工具箱 · 免费在线使用 · 保护隐私安全</p>
+        <p style="margin-top:10px;">© 2026 ImgTools · 所有操作在本地完成，图片不会上传到服务器</p>
+    </footer>
+
+    <script>
+        let currentTool = 'compress';
+        let currentFile = null;
+        let originalImage = null;
+        let processedBlob = null;
+        let cropSelection = { x: 0, y: 0, w: 0, h: 0 };
+        let isDragging = false;
+
+        const toolCards = document.querySelectorAll('.tool-card');
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const controls = document.getElementById('controls');
+        const actions = document.getElementById('actions');
+        const previewSection = document.getElementById('previewSection');
+        const processBtn = document.getElementById('processBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        toolCards.forEach(card => {
+            card.addEventListener('click', () => {
+                toolCards.forEach(c => c.classList.remove('active'));
+                card.classList.add('active');
+                currentTool = card.dataset.tool;
+                updateControls();
+                if (currentFile) {
+                    processImage();
+                }
+            });
+        });
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                loadImage(file);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                loadImage(file);
+            }
+        });
+
+        function loadImage(file) {
+            currentFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    originalImage = img;
+                    document.getElementById('beforeImg').src = e.target.result;
+                    document.getElementById('beforeInfo').textContent = 
+                        `文件名: ${file.name}\n尺寸: ${img.width} × ${img.height}\n大小: ${formatBytes(file.size)}`;
+                    
+                    // 初始化控件值
+                    if (currentTool === 'resize' || currentTool === 'crop') {
+                        document.getElementById('width').value = img.width;
+                        document.getElementById('widthValue').textContent = img.width + 'px';
+                        document.getElementById('height').value = img.height;
+                        document.getElementById('heightValue').textContent = img.height + 'px';
+                    }
+                    
+                    updateControls();
+                    controls.classList.add('show');
+                    actions.classList.add('show');
+                    
+                    if (currentTool === 'crop') {
+                        initCropCanvas();
+                    } else {
+                        processImage();
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateControls() {
+            document.getElementById('qualityControl').style.display = currentTool === 'compress' ? 'block' : 'none';
+            document.getElementById('formatControl').style.display = currentTool === 'convert' ? 'block' : 'none';
+            document.getElementById('widthControl').style.display = (currentTool === 'resize') ? 'block' : 'none';
+            document.getElementById('heightControl').style.display = (currentTool === 'resize') ? 'block' : 'none';
+            document.getElementById('scaleControl').style.display = currentTool === 'resize' ? 'block' : 'none';
+            document.getElementById('cropControl').style.display = currentTool === 'crop' ? 'block' : 'none';
+        }
+
+        // 控件事件监听
+        document.getElementById('quality').addEventListener('input', (e) => {
+            document.getElementById('qualityValue').textContent = e.target.value + '%';
+            if (currentFile) processImage();
+        });
+
+        document.getElementById('width').addEventListener('input', (e) => {
+            document.getElementById('widthValue').textContent = e.target.value + 'px';
+            if (currentFile) processImage();
+        });
+
+        document.getElementById('height').addEventListener('input', (e) => {
+            document.getElementById('heightValue').textContent = e.target.value + 'px';
+            if (currentFile) processImage();
+        });
+
+        document.getElementById('scale').addEventListener('input', (e) => {
+            document.getElementById('scaleValue').textContent = e.target.value + '%';
+            const scale = e.target.value / 100;
+            if (originalImage) {
+                document.getElementById('width').value = Math.round(originalImage.width * scale);
+                document.getElementById('widthValue').textContent = Math.round(originalImage.width * scale) + 'px';
+                document.getElementById('height').value = Math.round(originalImage.height * scale);
+                document.getElementById('heightValue').textContent = Math.round(originalImage.height * scale) + 'px';
+            }
+            if (currentFile) processImage();
+        });
+
+        document.getElementById('outputFormat').addEventListener('change', (e) => {
+            if (currentFile) processImage();
+        });
+
+        function initCropCanvas() {
+            const canvas = document.getElementById('cropCanvas');
+            const ctx = canvas.getContext('2d');
+            const maxW = 400;
+            const maxH = 300;
+            let scale = Math.min(maxW / originalImage.width, maxH / originalImage.height, 1);
+            canvas.width = originalImage.width * scale;
+            canvas.height = originalImage.height * scale;
+            ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+            
+            // 初始化裁剪选择
+            cropSelection = {
+                x: 0,
+                y: 0,
+                w: canvas.width,
+                h: canvas.height
+            };
+            
+            drawCropOverlay();
+        }
+
+        function drawCropOverlay() {
+            const canvas = document.getElementById('cropCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+            
+            // 绘制半透明遮罩
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // 清除裁剪区域
+            ctx.clearRect(cropSelection.x, cropSelection.y, cropSelection.w, cropSelection.h);
+            ctx.drawImage(originalImage, cropSelection.x, cropSelection.y, cropSelection.w, cropSelection.h, cropSelection.x, cropSelection.y, cropSelection.w, cropSelection.h);
+            
+            // 绘制边框
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(cropSelection.x, cropSelection.y, cropSelection.w, cropSelection.h);
+        }
+
+        document.getElementById('cropCanvas').addEventListener('mousedown', (e) => {
+            isDragging = true;
+            const rect = e.target.getBoundingClientRect();
+            cropSelection.startX = e.clientX - rect.left;
+            cropSelection.startY = e.clientY - rect.top;
+        });
+
+        document.getElementById('cropCanvas').addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const rect = e.target.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            cropSelection.w = Math.min(x - cropSelection.startX, cropSelection.x + cropSelection.w - cropSelection.startX);
+            cropSelection.h = Math.min(y - cropSelection.startY, cropSelection.y + cropSelection.h - cropSelection.startY);
+            cropSelection.x = cropSelection.startX;
+            cropSelection.y = cropSelection.startY;
+            if (cropSelection.w < 10 || cropSelection.h < 10) return;
+            drawCropOverlay();
+        });
+
+        document.getElementById('cropCanvas').addEventListener('mouseup', () => {
+            isDragging = false;
+            if (currentFile) processImage();
+        });
+
+        function processImage() {
+            if (!originalImage) return;
+            
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            let finalW, finalH;
+            
+            if (currentTool === 'resize') {
+                finalW = parseInt(document.getElementById('width').value);
+                finalH = parseInt(document.getElementById('height').value);
+            } else if (currentTool === 'crop') {
+                const cropCanvas = document.getElementById('cropCanvas');
+                const scale = originalImage.width / cropCanvas.width;
+                finalW = cropSelection.w * scale;
+                finalH = cropSelection.h * scale;
+                canvas.width = finalW;
+                canvas.height = finalH;
+                ctx.drawImage(originalImage, 
+                    cropSelection.x * scale, cropSelection.y * scale, finalW, finalH,
+                    0, 0, finalW, finalH);
+                outputResult(canvas);
+                return;
+            } else {
+                finalW = originalImage.width;
+                finalH = originalImage.height;
+            }
+            
+            canvas.width = finalW;
+            canvas.height = finalH;
+            ctx.drawImage(originalImage, 0, 0, finalW, finalH);
+            outputResult(canvas);
+        }
+
+        function outputResult(canvas) {
+            let mimeType, quality;
+            
+            if (currentTool === 'convert') {
+                mimeType = document.getElementById('outputFormat').value;
+            } else if (currentTool === 'compress') {
+                mimeType = 'image/jpeg';
+                quality = parseInt(document.getElementById('quality').value) / 100;
+            } else {
+                mimeType = currentFile.type;
+                quality = 0.92;
+            }
+            
+            if (!mimeType) mimeType = 'image/jpeg';
+            if (!quality) quality = 0.92;
+            
+            canvas.toBlob((blob) => {
+                processedBlob = blob;
+                const url = URL.createObjectURL(blob);
+                document.getElementById('afterImg').src = url;
+                document.getElementById('afterInfo').textContent = 
+                    `尺寸: ${canvas.width} × ${canvas.height}\n大小: ${formatBytes(blob.size)}`;
+                previewSection.classList.add('show');
+            }, mimeType, quality);
+        }
+
+        processBtn.addEventListener('click', processImage);
+
+        resetBtn.addEventListener('click', () => {
+            currentFile = null;
+            originalImage = null;
+            processedBlob = null;
+            fileInput.value = '';
+            controls.classList.remove('show');
+            actions.classList.remove('show');
+            previewSection.classList.remove('show');
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            if (!processedBlob) return;
+            const link = document.createElement('a');
+            let ext = 'jpg';
+            if (currentTool === 'convert') {
+                ext = document.getElementById('outputFormat').value.split('/')[1];
+            } else if (currentFile) {
+                ext = currentFile.type.split('/')[1];
+            }
+            link.download = `processed.${ext}`;
+            link.href = URL.createObjectURL(processedBlob);
+            link.click();
+        });
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
